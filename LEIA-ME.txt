@@ -1,0 +1,38 @@
+MEU LIVRO DE RECEITAS — PRIMEIRA VERSÃO
+
+O que já está incluído:
+- Interface responsiva para celular e computador.
+- Login privado por e-mail e senha (Supabase Auth).
+- Cadastro, edição e exclusão de receitas.
+- Categorias, busca e favoritos.
+- Ingredientes, modo de preparo, observações, tempo e URL de foto.
+- Banco de dados com políticas de segurança por usuário.
+
+IMPORTANTE:
+O site ainda precisa ser conectado ao seu projeto Supabase para que o login e o salvamento funcionem. Não publique como se já estivesse protegido antes de concluir os passos abaixo.
+
+CONFIGURAÇÃO:
+1. Crie um projeto no Supabase.
+2. No painel, abra SQL Editor e execute todo o conteúdo de supabase.sql.
+3. Em Project Settings > API, copie Project URL e a chave anon/public.
+4. Abra config.js e substitua os dois valores de exemplo.
+5. Em Authentication > Providers, confirme que Email está habilitado.
+6. Crie a conta privada em Authentication > Users (Add user), com o e-mail e senha escolhidos.
+7. Desative o cadastro público (Authentication > Settings / Signups: desabilitar novos cadastros).
+8. Publique os arquivos em uma hospedagem HTTPS, por exemplo Netlify.
+
+SEGURANÇA:
+- Nunca coloque a chave service_role no site.
+- A chave anon/public pode ficar no navegador porque as regras RLS protegem os dados.
+- Não compartilhe a senha da conta.
+- Para manter o acesso privado, crie somente o usuário autorizado no painel Supabase e deixe os cadastros públicos desativados.
+
+FOTOS:
+Nesta primeira versão, o campo de foto aceita um link público de imagem. Upload direto de fotos pode ser adicionado depois com Supabase Storage.
+
+ARQUIVOS:
+index.html — estrutura
+style.css — visual
+app.js — funcionalidades
+config.js — conexão do Supabase
+supabase.sql — estrutura e segurança do banco

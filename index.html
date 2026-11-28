@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5f1">
+  <title>Meu Livro de Receitas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div id="authView" class="auth-screen">
+    <div class="auth-card">
+      <div class="brand-mark">✳</div>
+      <p class="eyebrow">SEU CADERNO DIGITAL</p>
+      <h1>Meu Livro<br>de Receitas</h1>
+      <p class="muted">Um lugar especial para guardar receitas e sabores favoritos.</p>
+      <form id="loginForm">
+        <label>E-mail<input id="email" type="email" placeholder="seuemail@exemplo.com" required></label>
+        <label>Senha<input id="password" type="password" placeholder="Sua senha" required></label>
+        <button class="primary full" type="submit">Entrar no meu livro</button>
+      </form>
+      <p id="authMessage" class="message"></p>
+      <p class="tiny">Acesso privado. Somente uma conta autorizada poderá entrar.</p>
+    </div>
+  </div>
+
+  <div id="appView" class="app hidden">
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="brand-mark small">✳</span><span>Meu Livro<small>DE RECEITAS</small></span></a>
+      <button class="nav-item active" data-filter="Todas"><span>⌂</span> Visão geral</button>
+      <p class="side-label">MINHAS CATEGORIAS</p>
+      <div id="sideCategories"></div>
+      <button class="nav-item" data-filter="Favoritas"><span>♡</span> Favoritas</button>
+      <div class="side-bottom"><span class="tiny">Feito para guardar bons momentos.</span><button id="logoutBtn" class="text-button">Sair da conta ↗</button></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><p class="eyebrow">SEU ESPAÇO NA COZINHA</p><h2 id="welcomeTitle">Todas as receitas</h2></div>
+        <button id="addBtn" class="primary">＋ <span>Nova receita</span></button>
+      </header>
+      <section class="hero">
+        <div><p class="eyebrow">UM TOQUE DE CARINHO</p><h1>Receitas para<br><em>bons momentos.</em></h1><p>Seu repertório de sabores, sempre à mão.</p></div>
+        <div class="hero-art" aria-hidden="true"><span>✳</span><div class="plate"></div></div>
+      </section>
+      <section class="toolbar">
+        <div><h3 id="sectionTitle">Todas as receitas</h3><p id="recipeCount" class="muted">0 receitas guardadas</p></div>
+        <div class="search"><span>⌕</span><input id="searchInput" placeholder="Buscar receita..."></div>
+      </section>
+      <section id="categoryChips" class="chips"></section>
+      <section id="recipeGrid" class="recipe-grid"></section>
+      <section id="emptyState" class="empty hidden"><div>✳</div><h3>Seu livro começa aqui</h3><p>Adicione sua primeira receita e comece a montar sua coleção.</p><button class="primary" id="emptyAddBtn">＋ Adicionar receita</button></section>
+    </main>
+  </div>
+
+  <dialog id="recipeDialog">
+    <form id="recipeForm" class="dialog-card">
+      <div class="dialog-head"><div><p class="eyebrow">SUA COLEÇÃO</p><h2 id="dialogTitle">Nova receita</h2></div><button type="button" class="icon-button" id="closeDialog">×</button></div>
+      <input type="hidden" id="recipeId">
+      <div class="form-grid">
+        <label class="wide">Nome da receita<input id="recipeName" required maxlength="100" placeholder="Ex.: Bolo de cenoura"></label>
+        <label>Categoria<select id="recipeCategory"><option>Salgados</option><option>Doces</option><option>Entradas</option><option>Prato principal</option><option>Sobremesas</option><option>Outras</option></select></label>
+        <label>Tempo de preparo<input id="recipeTime" placeholder="Ex.: 40 minutos"></label>
+        <label class="wide">Foto da receita<input id="recipePhoto" type="url" placeholder="Cole o link de uma foto (opcional)"></label>
+        <label class="wide">Ingredientes<textarea id="recipeIngredients" rows="5" required placeholder="Um ingrediente por linha&#10;2 xícaras de farinha&#10;1 xícara de leite"></textarea></label>
+        <label class="wide">Modo de preparo<textarea id="recipeSteps" rows="6" required placeholder="Conte o passo a passo da receita..."></textarea></label>
+        <label class="wide">Observações (opcional)<textarea id="recipeNotes" rows="2" placeholder="Dicas, substituições ou segredos..."></textarea></label>
+      </div>
+      <div class="dialog-actions"><button type="button" id="cancelDialog" class="secondary">Cancelar</button><button class="primary" type="submit">Salvar receita</button></div>
+      <p id="formMessage" class="message"></p>
+    </form>
+  </dialog>
+
+  <dialog id="detailDialog"><div class="detail-card"><button class="icon-button detail-close" id="closeDetail">×</button><div id="detailContent"></div></div></dialog>
+  <div id="toast" class="toast"></div>
+  <script src="config.js"></script><script src="app.js"></script>
+</body></html>
