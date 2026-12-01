@@ -12,7 +12,13 @@
 .share-recipe:hover{background:#1b633c}
 @media(max-width:720px){.brand small{font-size:7px}.brand{font-size:16px}}
 
-/* Foto enviada pelo usuário usada como logotipo do site */
+
+/* A foto enviada fica no destaque principal (área verde), não no cabeçalho. */
+.hero-art{width:250px;height:165px;flex:0 0 250px;overflow:hidden;border-radius:18px;background:#fff;border:5px solid #f8f8f2;box-shadow:0 10px 24px #42543b18}
+.hero-photo{width:100%;height:100%;display:block;object-fit:cover;object-position:center 30%}
 .brand-mark{overflow:hidden}
-.brand-photo{width:100%;height:100%;display:block;object-fit:cover;object-position:center 28%;border-radius:inherit}
-.auth-brand-photo{object-position:center 25%}
+.brand-mark .chef-hat-icon{width:34px;height:34px;display:block}
+.brand-mark.small .chef-hat-icon{width:29px;height:29px}
+.auth-card .brand-mark .chef-hat-icon{width:38px;height:38px}
+@media(max-width:720px){.hero-art{width:145px;height:145px;flex-basis:145px;border-width:4px}.hero-photo{object-position:center 30%}}
+@media(max-width:390px){.hero-art{width:110px;height:125px;flex-basis:110px;display:block}.hero-photo{object-position:center 30%}}
