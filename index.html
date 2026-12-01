@@ -64,7 +64,13 @@
         <label class="wide">Nome da receita<input id="recipeName" required maxlength="100" placeholder="Ex.: Bolo de cenoura"></label>
         <label>Categoria<select id="recipeCategory"><option>Salgados</option><option>Doces</option><option>Entradas</option><option>Prato principal</option><option>Sobremesas</option><option>Outras</option></select></label>
         <label>Tempo de preparo<input id="recipeTime" placeholder="Ex.: 40 minutos"></label>
-        <label class="wide">Foto da receita<input id="recipePhoto" type="url" placeholder="Cole o link de uma foto (opcional)"></label>
+        <div class="wide photo-fields">
+          <label>Foto por link (opcional)<input id="recipePhoto" type="url" placeholder="Cole um link direto de imagem"></label>
+          <p class="photo-help">Links de páginas do Google, Pinterest e resultados de pesquisa não são imagens diretas.</p>
+          <label>Ou escolha uma foto da galeria<input id="recipePhotoFile" type="file" accept="image/*"></label>
+          <img id="photoPreview" class="photo-preview hidden" alt="Prévia da foto selecionada">
+          <p id="photoStatus" class="photo-help" aria-live="polite"></p>
+        </div>
         <label class="wide">Ingredientes<textarea id="recipeIngredients" rows="5" required placeholder="Um ingrediente por linha&#10;2 xícaras de farinha&#10;1 xícara de leite"></textarea></label>
         <label class="wide">Modo de preparo<textarea id="recipeSteps" rows="6" required placeholder="Conte o passo a passo da receita..."></textarea></label>
         <label class="wide">Observações (opcional)<textarea id="recipeNotes" rows="2" placeholder="Dicas, substituições ou segredos..."></textarea></label>

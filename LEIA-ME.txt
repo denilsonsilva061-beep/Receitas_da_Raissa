@@ -1,28 +1,42 @@
-MEU LIVRO DE RECEITAS — ARQUIVOS ATUALIZADOS
+MEU LIVRO DE RECEITAS — PRIMEIRA VERSÃO
 
-ARQUIVOS INCLUÍDOS
-- index.html: estrutura da página e telas de login/receitas.
-- style.css: visual responsivo para celular e computador.
-- app.js: login, listagem, cadastro, edição, exclusão, busca, categorias e favoritos.
-- config.js: conexão com o projeto Supabase já preenchida.
-- supabase.sql: criação da tabela e políticas de segurança (RLS).
+O que já está incluído:
+- Interface responsiva para celular e computador.
+- Login privado por e-mail e senha (Supabase Auth).
+- Cadastro, edição e exclusão de receitas.
+- Categorias, busca e favoritos.
+- Ingredientes, modo de preparo, observações, tempo e URL de foto.
+- Banco de dados com políticas de segurança por usuário.
 
-SUPABASE JÁ CONFIGURADO
-O arquivo config.js contém a URL do projeto e a chave publishable pública informadas na conversa.
-Nunca substitua essa chave por uma chave service_role.
+IMPORTANTE:
+O site ainda precisa ser conectado ao seu projeto Supabase para que o login e o salvamento funcionem. Não publique como se já estivesse protegido antes de concluir os passos abaixo.
 
-PUBLICAÇÃO NO GITHUB PAGES
-1. Descompacte este ZIP.
-2. Abra a pasta meu_livro_de_receitas.
-3. Envie os arquivos index.html, style.css, app.js, config.js e (opcionalmente) LEIA-ME.txt para a raiz do repositório que publica o site.
-4. Mantenha index.html, style.css, app.js e config.js no mesmo nível/pasta.
-5. Aguarde o GitHub Pages atualizar e recarregue o site.
+CONFIGURAÇÃO:
+1. Crie um projeto no Supabase.
+2. No painel, abra SQL Editor e execute todo o conteúdo de supabase.sql.
+3. Em Project Settings > API, copie Project URL e a chave anon/public.
+4. Abra config.js e substitua os dois valores de exemplo.
+5. Em Authentication > Providers, confirme que Email está habilitado.
+6. Crie a conta privada em Authentication > Users (Add user), com o e-mail e senha escolhidos.
+7. Desative o cadastro público (Authentication > Settings / Signups: desabilitar novos cadastros).
+8. Publique os arquivos em uma hospedagem HTTPS, por exemplo Netlify.
 
-SUPABASE
-O SQL de supabase.sql deve ter sido executado no SQL Editor do projeto.
-No Supabase, confirme que o provedor Email está habilitado e que existe o usuário autorizado em Authentication > Users.
-Para manter o acesso privado, deixe desativada a criação pública de contas.
-A tabela recipes deve permanecer com Row Level Security (RLS) habilitado. A política do SQL limita cada usuário às próprias receitas.
+SEGURANÇA:
+- Nunca coloque a chave service_role no site.
+- A chave anon/public pode ficar no navegador porque as regras RLS protegem os dados.
+- Não compartilhe a senha da conta.
+- Para manter o acesso privado, crie somente o usuário autorizado no painel Supabase e deixe os cadastros públicos desativados.
 
-OBSERVAÇÃO
-Esta versão usa links públicos de imagem no campo Foto da receita. Upload direto de arquivos de imagem pode ser adicionado depois com Supabase Storage.
+FOTOS:
+Agora é possível colar um link direto de imagem ou selecionar uma foto da galeria do celular.
+As fotos enviadas pela galeria são armazenadas no Supabase Storage, no bucket recipe-photos.
+Depois de publicar os arquivos, execute também o bloco "ARMAZENAMENTO DE FOTOS DAS RECEITAS" no SQL Editor do Supabase (pode executar o arquivo supabase.sql completo; se as políticas já existirem com os mesmos nomes, remova-as antes de recriar).
+O bucket é público apenas para leitura das imagens; envio, alteração e exclusão exigem login e ficam limitados à pasta do usuário.
+Use links diretos de arquivos de imagem (JPG, PNG, WEBP). Links de pesquisa do Google, páginas do Pinterest e páginas de sites não são links diretos de imagem.
+
+ARQUIVOS:
+index.html — estrutura
+style.css — visual
+app.js — funcionalidades
+config.js — conexão do Supabase
+supabase.sql — estrutura e segurança do banco
