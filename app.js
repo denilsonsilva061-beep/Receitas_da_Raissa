@@ -1,144 +1,132 @@
 const $ = id => document.getElementById(id);
 const categories = ["Salgados","Entradas","Prato principal","Sobremesas","Outras"];
-const displayCategory = value => value === "Doces" ? "Sobremesas" : (value || "Outras");
-let supabaseClient = null, recipes = [], currentFilter = "Todas", currentRecipe = null;
-const configured = window.SUPABASE_URL && window.SUPABASE_ANON_KEY &&
-  !window.SUPABASE_URL.includes("COLE_") && !window.SUPABASE_ANON_KEY.includes("COLE_");
-
+const displayCategory = v => v === "Doces" ? "Sobremesas" : (v || "Outras");
+let supabaseClient = null, recipes = [], currentFilter = "Todas", currentRecipe = null, selectedPhotoFile = null;
+const configured = window.SUPABASE_URL && window.SUPABASE_ANON_KEY && !window.SUPABASE_URL.includes("COLE_") && !window.SUPABASE_ANON_KEY.includes("COLE_");
 if (configured && window.supabase) supabaseClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
 
-function notify(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2400)}
-function setAuthMessage(msg){$("authMessage").textContent=msg}
-function showApp(){ $("authView").classList.add("hidden"); $("appView").classList.remove("hidden"); loadRecipes(); }
-function showAuth(){ $("appView").classList.add("hidden"); $("authView").classList.remove("hidden"); }
-$("loginForm").addEventListener("submit",async e=>{
-  e.preventDefault(); setAuthMessage("");
-  if(!supabaseClient){setAuthMessage("Antes de entrar, configure o Supabase no arquivo config.js. Veja o LEIA-ME.");return;}
+const escapeHtml = (s="") => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const lines = t => String(t||"").split("\n").map(x=>x.trim()).filter(Boolean);
+function notify(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2400)}
+
+/* Login */
+const showApp=()=>{$("authView").classList.add("hidden");$("appView").classList.remove("hidden");loadRecipes()};
+const showAuth=()=>{$("appView").classList.add("hidden");$("authView").classList.remove("hidden")};
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault(); $("authMessage").textContent="";
+  if(!supabaseClient){$("authMessage").textContent="Configure o Supabase no arquivo config.js. Veja o LEIA-ME.";return}
   const {error}=await supabaseClient.auth.signInWithPassword({email:$("email").value,password:$("password").value});
-  if(error){setAuthMessage("Não foi possível entrar. Confira seu e-mail e senha.");return;} showApp();
+  if(error){$("authMessage").textContent="Não foi possível entrar. Confira seu e-mail e senha.";return}
+  showApp();
 });
 $("logoutBtn").onclick=async()=>{if(supabaseClient)await supabaseClient.auth.signOut();showAuth()};
-if(supabaseClient){supabaseClient.auth.getSession().then(({data})=>{if(data.session)showApp()});supabaseClient.auth.onAuthStateChange((_event,session)=>{if(session)showApp();else showAuth()})}
+if(supabaseClient){
+  supabaseClient.auth.getSession().then(({data})=>{if(data.session)showApp()});
+  supabaseClient.auth.onAuthStateChange((_e,s)=>{if(s)showApp();else showAuth()});
+}
 
+/* Lista */
 async function loadRecipes(){
   if(!supabaseClient)return;
   const {data,error}=await supabaseClient.from("recipes").select("*").order("created_at",{ascending:false});
-  if(error){notify("Erro ao carregar receitas.");return;} recipes=data||[];render();
+  if(error){notify("Erro ao carregar receitas.");return}
+  recipes=data||[];render();
 }
 function render(){
   const q=$("searchInput").value.toLowerCase().trim();
-  const filtered=recipes.filter(r=>(currentFilter==="Todas"||(currentFilter==="Favoritas"?r.favorite:displayCategory(r.category)===currentFilter)) &&
-    (!q||r.name.toLowerCase().includes(q)||String(r.ingredients).toLowerCase().includes(q)));
-  $("welcomeTitle").textContent=currentFilter==="Todas"?"Todas as receitas":currentFilter;
+  const list=recipes.filter(r=>(currentFilter==="Todas"||(currentFilter==="Favoritas"?r.favorite:displayCategory(r.category)===currentFilter))&&(!q||r.name.toLowerCase().includes(q)||String(r.ingredients).toLowerCase().includes(q)));
   $("sectionTitle").textContent=currentFilter==="Todas"?"Todas as receitas":currentFilter;
-  $("recipeCount").textContent=`${filtered.length} ${filtered.length===1?"receita guardada":"receitas guardadas"}`;
-  $("recipeGrid").innerHTML=filtered.map(r=>`<article class="recipe-card" data-id="${r.id}">
-    <div class="recipe-image">${r.photo_url?`<img src="${escapeHtml(r.photo_url)}" alt="">`:"✳"}</div>
-    <div class="recipe-info"><div class="recipe-meta">${escapeHtml(displayCategory(r.category))}</div><h3>${escapeHtml(r.name)}</h3><p>${r.prep_time?`◷ ${escapeHtml(r.prep_time)}`:"Uma receita especial"}</p></div></article>`).join("");
-  document.querySelectorAll(".recipe-image img").forEach(img => img.addEventListener("error", () => { img.parentElement.textContent = "Foto indisponível"; }));
-  $("emptyState").classList.toggle("hidden",filtered.length!==0);
-  $("recipeGrid").classList.toggle("hidden",filtered.length===0);
-  $("categoryChips").innerHTML=["Todas",...categories,"Favoritas"].map(c=>`<button class="chip ${currentFilter===c?"active":""}" data-chip="${c}">${c}</button>`).join("");
-  document.querySelectorAll("[data-chip]").forEach(b=>b.onclick=()=>setFilter(b.dataset.chip));
-  document.querySelectorAll(".recipe-card").forEach(c=>c.onclick=()=>openDetail(c.dataset.id));
-  $("sideCategories").innerHTML=categories.map(c=>`<button class="nav-item" data-side="${c}"><span>·</span>${c}</button>`).join("");
-  document.querySelectorAll("[data-side]").forEach(b=>b.onclick=()=>setFilter(b.dataset.side));
-  document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("active",b.dataset.filter===currentFilter));
+  $("recipeCount").textContent=`${list.length} ${list.length===1?"receita":"receitas"}`;
+  $("statTotal").textContent=recipes.length;
+  $("statFav").textContent=recipes.filter(r=>r.favorite).length;
+  $("statCat").textContent=new Set(recipes.map(r=>displayCategory(r.category))).size;
+  $("recipeGrid").innerHTML=list.map(r=>`<button class="card" data-id="${r.id}"><div class="card-img">${r.photo_url?`<img src="${escapeHtml(r.photo_url)}" alt="" loading="lazy">`:`<svg><use href="#hat"/></svg>`}${r.favorite?`<span class="heart" aria-label="Favorita">♥</span>`:""}</div><div class="card-body"><span class="cat">${escapeHtml(displayCategory(r.category))}</span><h3>${escapeHtml(r.name)}</h3><p class="time">${r.prep_time?escapeHtml(r.prep_time):"Uma receita especial"}</p></div></button>`).join("");
+  document.querySelectorAll(".card-img img").forEach(i=>i.addEventListener("error",()=>{i.parentElement.innerHTML='<svg><use href="#hat"/></svg>'}));
+  document.querySelectorAll(".card").forEach(c=>c.onclick=()=>openDetail(c.dataset.id));
+  $("emptyState").classList.toggle("hidden",list.length!==0);
+  $("recipeGrid").classList.toggle("hidden",list.length===0);
+  $("categoryChips").innerHTML=["Todas",...categories,"Favoritas"].map(c=>`<button class="tab ${currentFilter===c?"on":""}" data-tab="${c}">${c}</button>`).join("");
+  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{currentFilter=b.dataset.tab;render()});
 }
-function setFilter(f){currentFilter=f;render()}
-function escapeHtml(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 $("searchInput").addEventListener("input",render);
-let selectedPhotoFile = null;
-$("recipePhotoFile").addEventListener("change", e => {
-  selectedPhotoFile = e.target.files?.[0] || null;
-  const preview = $("photoPreview");
-  if (selectedPhotoFile) {
-    if (!selectedPhotoFile.type.startsWith("image/")) { selectedPhotoFile=null; e.target.value=""; $("photoStatus").textContent="Selecione um arquivo de imagem."; return; }
-    preview.src = URL.createObjectURL(selectedPhotoFile); preview.classList.remove("hidden");
-    $("photoStatus").textContent = "Foto selecionada. Ela será enviada ao armazenamento do Supabase ao salvar.";
-    $("recipePhoto").value = "";
-  } else { preview.classList.add("hidden"); preview.removeAttribute("src"); $("photoStatus").textContent=""; }
-});
 
+/* Formulário */
+$("recipePhotoFile").addEventListener("change",e=>{
+  selectedPhotoFile=e.target.files?.[0]||null;const p=$("photoPreview");
+  if(selectedPhotoFile&&selectedPhotoFile.type.startsWith("image/")){p.src=URL.createObjectURL(selectedPhotoFile);p.classList.remove("hidden");$("photoStatus").textContent="Foto selecionada. Ela será enviada ao salvar.";$("recipePhoto").value=""}
+  else{selectedPhotoFile=null;e.target.value="";p.classList.add("hidden");p.removeAttribute("src");$("photoStatus").textContent=""}
+});
 function openForm(r=null){
-  $("recipeForm").reset(); selectedPhotoFile=null; $("photoPreview").classList.add("hidden"); $("photoPreview").removeAttribute("src"); $("photoStatus").textContent=""; $("formMessage").textContent="";$("recipeId").value=r?.id||"";
+  $("recipeForm").reset();selectedPhotoFile=null;$("photoPreview").classList.add("hidden");$("photoPreview").removeAttribute("src");$("photoStatus").textContent="";$("formMessage").textContent="";$("recipeId").value=r?.id||"";
   $("dialogTitle").textContent=r?"Editar receita":"Nova receita";
-  if(r){$("recipeName").value=r.name||"";$("recipeCategory").value=displayCategory(r.category);$("recipeTime").value=r.prep_time||"";$("recipePhoto").value=r.photo_url||"";$("recipeIngredients").value=r.ingredients||"";$("recipeSteps").value=r.steps||"";$("recipeNotes").value=r.notes||"";}
+  if(r){$("recipeName").value=r.name||"";$("recipeCategory").value=displayCategory(r.category);$("recipeTime").value=r.prep_time||"";$("recipePhoto").value=r.photo_url||"";$("recipeIngredients").value=r.ingredients||"";$("recipeSteps").value=r.steps||"";$("recipeNotes").value=r.notes||""}
   $("recipeDialog").showModal();
 }
 $("addBtn").onclick=()=>openForm();$("emptyAddBtn").onclick=()=>openForm();
 $("closeDialog").onclick=$("cancelDialog").onclick=()=>$("recipeDialog").close();
 $("recipeForm").addEventListener("submit",async e=>{
   e.preventDefault();if(!supabaseClient)return;
-  const id=$("recipeId").value;
-  let photoUrl = $("recipePhoto").value.trim() || null;
-  if (photoUrl && !/^https?:\/\//i.test(photoUrl)) { $("formMessage").textContent="Informe um endereço de imagem iniciado por https:// ou http://."; return; }
-  if (selectedPhotoFile) {
-    const ext = (selectedPhotoFile.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-    const path = `${(await supabaseClient.auth.getUser()).data.user.id}/${crypto.randomUUID()}.${ext}`;
-    const {error: uploadError} = await supabaseClient.storage.from("recipe-photos").upload(path, selectedPhotoFile, { upsert: false, contentType: selectedPhotoFile.type });
-    if (uploadError) { $("formMessage").textContent="Não foi possível enviar a foto. Confira se criou o bucket recipe-photos e executou as políticas do SQL."; return; }
-    photoUrl = supabaseClient.storage.from("recipe-photos").getPublicUrl(path).data.publicUrl;
+  const id=$("recipeId").value;let photoUrl=$("recipePhoto").value.trim()||null;
+  if(photoUrl&&!/^https?:\/\//i.test(photoUrl)){$("formMessage").textContent="Informe um endereço de imagem iniciado por https://";return}
+  if(selectedPhotoFile){
+    const ext=(selectedPhotoFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+    const path=`${(await supabaseClient.auth.getUser()).data.user.id}/${crypto.randomUUID()}.${ext}`;
+    const {error}=await supabaseClient.storage.from("recipe-photos").upload(path,selectedPhotoFile,{upsert:false,contentType:selectedPhotoFile.type});
+    if(error){$("formMessage").textContent="Não foi possível enviar a foto. Confira o bucket recipe-photos e as políticas do SQL.";return}
+    photoUrl=supabaseClient.storage.from("recipe-photos").getPublicUrl(path).data.publicUrl;
   }
   const payload={name:$("recipeName").value.trim(),category:$("recipeCategory").value,prep_time:$("recipeTime").value.trim(),photo_url:photoUrl,ingredients:$("recipeIngredients").value.trim(),steps:$("recipeSteps").value.trim(),notes:$("recipeNotes").value.trim()};
-  const result=id?await supabaseClient.from("recipes").update(payload).eq("id",id):await supabaseClient.from("recipes").insert(payload);
-  if(result.error){$("formMessage").textContent="Não foi possível salvar. Verifique a configuração do banco.";return;}
+  const res=id?await supabaseClient.from("recipes").update(payload).eq("id",id):await supabaseClient.from("recipes").insert(payload);
+  if(res.error){$("formMessage").textContent="Não foi possível salvar. Verifique a configuração do banco.";return}
   $("recipeDialog").close();notify(id?"Receita atualizada!":"Receita salva no seu livro!");await loadRecipes();
 });
+
+/* Livro aberto */
 function openDetail(id){
   const r=recipes.find(x=>String(x.id)===String(id));if(!r)return;currentRecipe=r;
-  $("detailContent").innerHTML=`${r.photo_url?`<img class="detail-photo" src="${escapeHtml(r.photo_url)}" alt="">`:""}<div class="recipe-meta">${escapeHtml(displayCategory(r.category))} ${r.prep_time?` · ${escapeHtml(r.prep_time)}`:""}</div><h2>${escapeHtml(r.name)}</h2><h3>Ingredientes</h3><ul>${String(r.ingredients||"").split("\n").map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul><h3>Modo de preparo</h3><p>${escapeHtml(r.steps||"").replace(/\n/g,"<br>")}</p>${r.notes?`<h3>Observações</h3><p>${escapeHtml(r.notes)}</p>`:""}<div class="detail-actions"><button class="share-recipe" id="shareRecipeBtn">☘ Compartilhar receita</button><button class="secondary" id="favoriteBtn">${r.favorite?"♥ Remover dos favoritos":"♡ Adicionar aos favoritos"}</button><button class="secondary" id="editBtn">Editar</button><button class="secondary" id="deleteBtn">Excluir</button></div>`;
-  const detailImg = $("detailContent").querySelector(".detail-photo");
-  if (detailImg) detailImg.addEventListener("error", () => { detailImg.replaceWith(Object.assign(document.createElement("p"), {textContent:"Não foi possível carregar esta foto. Use um link direto ou envie a imagem pela galeria."})); });
+  const steps=lines(r.steps).map(s=>s.replace(/^\d+\s*[.)\-–]\s*/,""));
+  $("detailContent").innerHTML=`<div class="spread">
+    <div class="pg pg-l">${r.photo_url?`<img class="d-photo" src="${escapeHtml(r.photo_url)}" alt="">`:""}
+      <h2>${escapeHtml(r.name)}</h2>
+      <div class="d-meta"><b>${escapeHtml(displayCategory(r.category))}</b>${r.prep_time?`<span>Preparo: ${escapeHtml(r.prep_time)}</span>`:""}</div>
+      <h3>Ingredientes</h3><ul class="ing">${lines(r.ingredients).map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul></div>
+    <div class="pg pg-r"><h3>Modo de preparo</h3><ol class="steps">${steps.map(x=>`<li><span>${escapeHtml(x)}</span></li>`).join("")}</ol>
+      ${r.notes?`<h3>Segredos da cozinha</h3><p class="note">${escapeHtml(r.notes)}</p>`:""}</div></div>
+    <div class="d-actions"><button class="btn share" id="shareRecipeBtn">Compartilhar</button><button class="btn ghost" id="printBtn">Imprimir</button><button class="btn ghost" id="favoriteBtn">${r.favorite?"♥ Remover dos favoritos":"♡ Favoritar"}</button><button class="btn ghost" id="editBtn">Editar</button><button class="btn ghost" id="deleteBtn">Excluir</button></div>`;
+  const img=$("detailContent").querySelector(".d-photo");if(img)img.addEventListener("error",()=>img.remove());
+  document.querySelectorAll(".ing li").forEach(li=>li.onclick=()=>li.classList.toggle("done"));
   $("detailDialog").showModal();
   $("shareRecipeBtn").onclick=()=>shareRecipe(r);
+  $("printBtn").onclick=()=>window.print();
   $("favoriteBtn").onclick=async()=>{const {error}=await supabaseClient.from("recipes").update({favorite:!r.favorite}).eq("id",r.id);if(!error){$("detailDialog").close();await loadRecipes();notify("Favoritos atualizados!")}};
   $("editBtn").onclick=()=>{$("detailDialog").close();openForm(r)};
   $("deleteBtn").onclick=async()=>{if(!confirm("Deseja excluir esta receita?"))return;const {error}=await supabaseClient.from("recipes").delete().eq("id",r.id);if(!error){$("detailDialog").close();await loadRecipes();notify("Receita excluída.")}};
 }
+$("closeDetail").onclick=()=>$("detailDialog").close();
+$("detailDialog").addEventListener("click",e=>{if(e.target===$("detailDialog"))$("detailDialog").close()});
 
+/* Compartilhar */
 async function shareRecipe(r){
-  const category = displayCategory(r.category);
-  const lines = [
-    `🍽️ ${r.name}`,
-    category ? `Categoria: ${category}` : "",
-    r.prep_time ? `Tempo de preparo: ${r.prep_time}` : "",
-    "",
-    "🧾 INGREDIENTES",
-    r.ingredients || "",
-    "",
-    "👩‍🍳 MODO DE PREPARO",
-    r.steps || "",
-    r.notes ? `\n💡 OBSERVAÇÕES\n${r.notes}` : "",
-    r.photo_url ? `\n📷 Foto da receita: ${r.photo_url}` : "",
-    "",
-    "Compartilhado pelo Minhas Receitas."
-  ].filter(Boolean).join("\n");
-
-  // O compartilhamento nativo permite escolher WhatsApp e o contato no Android.
-  try {
-    if (r.photo_url && navigator.share && navigator.canShare) {
-      const response = await fetch(r.photo_url);
-      if (!response.ok) throw new Error("Não foi possível baixar a foto.");
-      const blob = await response.blob();
-      const ext = (blob.type.split("/")[1] || "jpg").replace("jpeg","jpg");
-      const file = new File([blob], `foto-${(r.name || "receita").toLowerCase().replace(/[^a-z0-9]+/g,"-")}.${ext}`, {type:blob.type || "image/jpeg"});
-      if (navigator.canShare({files:[file]})) {
-        await navigator.share({title:r.name, text:lines, files:[file]});
-        return;
-      }
-    } else if (navigator.share) {
-      await navigator.share({title:r.name, text:lines});
-      return;
-    }
-  } catch (error) {
-    if (error && error.name === "AbortError") return;
-    console.warn("Compartilhamento nativo indisponível; usando WhatsApp por link.", error);
-  }
-
-  // Fallback: abre WhatsApp com a receita e o link público da foto.
-  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(lines)}`;
-  window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+  const text=[`🍽️ ${r.name}`,`Categoria: ${displayCategory(r.category)}`,r.prep_time?`Tempo de preparo: ${r.prep_time}`:"","","🧾 INGREDIENTES",r.ingredients||"","","👩‍🍳 MODO DE PREPARO",r.steps||"",r.notes?`\n💡 OBSERVAÇÕES\n${r.notes}`:"",r.photo_url?`\n📷 Foto da receita: ${r.photo_url}`:"","","Compartilhado pelo Minhas Receitas."].filter(x=>x!==null).join("\n");
+  try{
+    if(r.photo_url&&navigator.share&&navigator.canShare){
+      const resp=await fetch(r.photo_url);if(!resp.ok)throw new Error("foto");
+      const blob=await resp.blob();const ext=(blob.type.split("/")[1]||"jpg").replace("jpeg","jpg");
+      const file=new File([blob],`foto-${(r.name||"receita").toLowerCase().replace(/[^a-z0-9]+/g,"-")}.${ext}`,{type:blob.type||"image/jpeg"});
+      if(navigator.canShare({files:[file]})){await navigator.share({title:r.name,text,files:[file]});return}
+    }else if(navigator.share){await navigator.share({title:r.name,text});return}
+  }catch(err){if(err&&err.name==="AbortError")return}
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`,"_blank","noopener,noreferrer");
 }
 
-$("closeDetail").onclick=()=>$("detailDialog").close();
+/* Imprimir o livro completo */
+$("printBookBtn").onclick=()=>{
+  if(!recipes.length){notify("Adicione receitas para imprimir o livro.");return}
+  const sorted=[...recipes].sort((x,y)=>displayCategory(x.category).localeCompare(displayCategory(y.category))||x.name.localeCompare(y.name));
+  const page=r=>`<section class="pb-rec"><div class="spread"><div class="pg"><h2>${escapeHtml(r.name)}</h2><div class="d-meta"><b>${escapeHtml(displayCategory(r.category))}</b>${r.prep_time?`<span>Preparo: ${escapeHtml(r.prep_time)}</span>`:""}</div>${r.photo_url?`<img class="d-photo" src="${escapeHtml(r.photo_url)}" alt="" style="margin-top:16px">`:""}<h3>Ingredientes</h3><ul class="ing">${lines(r.ingredients).map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul></div><div class="pg"><h3>Modo de preparo</h3><ol class="steps">${lines(r.steps).map(s=>`<li><span>${escapeHtml(s.replace(/^\d+\s*[.)\-–]\s*/,""))}</span></li>`).join("")}</ol>${r.notes?`<h3>Segredos da cozinha</h3><p class="note">${escapeHtml(r.notes)}</p>`:""}</div></div></section>`;
+  $("printBook").innerHTML=`<section class="pb-cover"><span class="seal"><svg><use href="#hat"/></svg></span><h1>Meu Livro<br>de Receitas</h1><p>Receitas para bons momentos</p></section><section class="pb-index"><h2>Índice</h2><ul style="list-style:none;padding:0">${sorted.map(r=>`<li><span>${escapeHtml(r.name)}</span><span>${escapeHtml(displayCategory(r.category))}</span></li>`).join("")}</ul></section>${sorted.map(page).join("")}`;
+  document.body.classList.add("print-book");
+  const done=()=>{document.body.classList.remove("print-book");$("printBook").innerHTML="";window.removeEventListener("afterprint",done)};
+  window.addEventListener("afterprint",done);
+  setTimeout(()=>window.print(),300);
+};

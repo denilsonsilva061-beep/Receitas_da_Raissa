@@ -1,52 +1,46 @@
-MEU LIVRO DE RECEITAS — PRIMEIRA VERSÃO
+MEU LIVRO DE RECEITAS — VERSÃO LIVRO PROFISSIONAL
 
-O que já está incluído:
-- Interface responsiva para celular e computador.
-- Login privado por e-mail e senha (Supabase Auth).
-- Cadastro, edição e exclusão de receitas.
-- Categorias, busca e favoritos.
-- Ingredientes, modo de preparo, observações, tempo e URL de foto.
-- Banco de dados com políticas de segurança por usuário.
+O QUE TEM NO SITE
+- Tela de login com a ilustração do casal e selo de chapéu de cozinheiro.
+- Capa do livro com contadores de receitas, favoritas e categorias.
+- Categorias em abas de índice: Salgados, Entradas, Prato principal, Sobremesas, Outras e Favoritas.
+- Busca por nome da receita ou por ingrediente.
+- Cartões com foto, categoria, tempo de preparo e coração nas favoritas.
+- Receita aberta como um livro de duas páginas: ingredientes (toque para riscar) e modo de preparo numerado.
+- Botão "Compartilhar" (WhatsApp e outros apps, com a foto quando o celular permitir).
+- Botão "Imprimir" na receita: gera uma página limpa, ótima para salvar em PDF.
+- Botão "Imprimir livro" no topo: gera o livro completo com capa, índice e uma página por receita, em ordem de categoria. Na janela de impressão, escolha "Salvar como PDF" ou imprima direto.
+- Cadastro, edição e exclusão de receitas, favoritos e envio de fotos pela galeria.
+- Visual responsivo para celular e computador.
 
-IMPORTANTE:
-O site ainda precisa ser conectado ao seu projeto Supabase para que o login e o salvamento funcionem. Não publique como se já estivesse protegido antes de concluir os passos abaixo.
+COMO COLOCAR NO AR (GitHub Pages)
+1. No repositório do GitHub, substitua os arquivos index.html, style.css e app.js pelos novos.
+2. Mantenha logo-cozinha.webp, config.js e supabase.sql como estão.
+3. Aguarde 1 a 2 minutos e atualize o site (no celular, feche e abra o navegador para limpar o cache).
 
-CONFIGURAÇÃO:
+CONFIGURAÇÃO DO SUPABASE (somente na primeira vez)
 1. Crie um projeto no Supabase.
-2. No painel, abra SQL Editor e execute todo o conteúdo de supabase.sql.
-3. Em Project Settings > API, copie Project URL e a chave anon/public.
-4. Abra config.js e substitua os dois valores de exemplo.
-5. Em Authentication > Providers, confirme que Email está habilitado.
-6. Crie a conta privada em Authentication > Users (Add user), com o e-mail e senha escolhidos.
-7. Desative o cadastro público (Authentication > Settings / Signups: desabilitar novos cadastros).
-8. Publique os arquivos em uma hospedagem HTTPS, por exemplo Netlify.
+2. No SQL Editor, execute todo o conteúdo de supabase.sql (pode ser executado de novo sem problema).
+3. Em Project Settings > API, copie o Project URL e a chave anon/public para o config.js.
+4. Em Authentication > Providers, confirme que Email está habilitado.
+5. Crie a conta privada em Authentication > Users (Add user).
+6. Desative novos cadastros públicos em Authentication > Settings.
 
-SEGURANÇA:
+SEGURANÇA
 - Nunca coloque a chave service_role no site.
 - A chave anon/public pode ficar no navegador porque as regras RLS protegem os dados.
 - Não compartilhe a senha da conta.
-- Para manter o acesso privado, crie somente o usuário autorizado no painel Supabase e deixe os cadastros públicos desativados.
 
-FOTOS:
-Agora é possível colar um link direto de imagem ou selecionar uma foto da galeria do celular.
-As fotos enviadas pela galeria são armazenadas no Supabase Storage, no bucket recipe-photos.
-Depois de publicar os arquivos, execute também o bloco "ARMAZENAMENTO DE FOTOS DAS RECEITAS" no SQL Editor do Supabase (pode executar o arquivo supabase.sql completo; se as políticas já existirem com os mesmos nomes, remova-as antes de recriar).
-O bucket é público apenas para leitura das imagens; envio, alteração e exclusão exigem login e ficam limitados à pasta do usuário.
-Use links diretos de arquivos de imagem (JPG, PNG, WEBP). Links de pesquisa do Google, páginas do Pinterest e páginas de sites não são links diretos de imagem.
+FOTOS
+- Escolha uma foto da galeria (enviada ao bucket recipe-photos do Supabase) ou cole um link direto de imagem (JPG, PNG, WEBP).
+- Links de pesquisa do Google, páginas do Pinterest e páginas de sites não são links diretos de imagem.
+- O bucket é público apenas para leitura; envio, alteração e exclusão exigem login e ficam na pasta do usuário.
+- Se o celular não permitir anexar a foto ao compartilhar, o WhatsApp abre com o texto da receita e o link da foto.
 
-ARQUIVOS:
+ARQUIVOS
 index.html — estrutura
 style.css — visual
 app.js — funcionalidades
 config.js — conexão do Supabase
-supabase.sql — estrutura e segurança do banco
-
-
-ATUALIZAÇÃO — COMPARTILHAMENTO E IDENTIDADE VISUAL:
-- O menu e o formulário não oferecem mais a categoria "Doces"; receitas antigas nessa categoria aparecem como "Sobremesas".
-- O cabeçalho usa um ícone ilustrado de chapéu de cozinheiro ao lado de "Minhas Receitas".
-- Cada receita tem o botão "Compartilhar receita".
-- Em celulares compatíveis, o compartilhamento nativo abre a lista de aplicativos; escolha WhatsApp e depois o contato.
-- Se o navegador não permitir anexar a foto, o WhatsApp abre com o texto completo e o link público da imagem. Nesse caso, a foto não é anexada automaticamente e pode ser adicionada manualmente.
-
-O arquivo supabase.sql atualizado pode ser executado novamente: as políticas correspondentes são removidas antes de serem recriadas.
+supabase.sql — banco de dados e segurança
+logo-cozinha.webp — ilustração da capa e do login
