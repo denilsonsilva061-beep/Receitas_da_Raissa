@@ -31,3 +31,21 @@
   .hero-art{width:44%;height:160px;flex:0 0 44%;display:block}
   .hero-photo{object-position:center 30%}
 }
+
+
+/* Ajuste definitivo: foto grande no destaque principal */
+.hero{min-height:250px !important; gap:18px !important;}
+.hero > div:first-child{flex:1 1 50%; min-width:0;}
+.hero .hero-art{width:300px !important;height:205px !important;flex:0 0 300px !important;display:block !important;transform:none !important;overflow:hidden !important;border-radius:18px !important;background:#fff !important;border:4px solid #f8f8f2 !important;box-shadow:0 10px 24px #42543b18 !important;}
+.hero .hero-photo{width:100% !important;height:100% !important;display:block !important;object-fit:cover !important;object-position:center 30% !important;}
+@media(max-width:720px){
+ .hero{min-height:245px !important;padding:20px 18px !important;gap:10px !important;}
+ .hero > div:first-child{flex:1 1 50% !important;width:50% !important;}
+ .hero .hero-art{width:48% !important;height:210px !important;flex:0 0 48% !important;display:block !important;transform:none !important;}
+ .hero .hero-photo{width:100% !important;height:100% !important;object-fit:cover !important;object-position:center 30% !important;}
+}
+@media(max-width:390px){
+ .hero{min-height:225px !important;padding:16px 12px !important;}
+ .hero .hero-art{width:46% !important;height:185px !important;flex:0 0 46% !important;display:block !important;}
+ .hero h1{font-size:clamp(21px,5.8vw,27px) !important;}
+}
