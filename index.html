@@ -13,7 +13,7 @@
 <body>
   <div id="authView" class="auth-screen">
     <div class="auth-card">
-      <div class="brand-mark">✳</div>
+      <div class="brand-mark"><svg class="chef-hat-icon" viewBox="0 0 64 64" role="img" aria-label="Chapéu de cozinheiro" xmlns="http://www.w3.org/2000/svg"><path d="M15 29c-5-2-8-6-8-11C7 10 14 5 22 7c3-5 7-7 11-7 7 0 12 5 13 11 7-1 12 4 12 11 0 4-2 7-6 9v17H15V29Z" fill="#fffdf8" stroke="#667b68" stroke-width="3" stroke-linejoin="round"/><path d="M15 31c9 5 25 5 37 0M17 46h30M24 17c-3 3-3 7 0 10m9-17c-3 4-3 9 0 13m10-7c-2 3-2 6 0 9" fill="none" stroke="#9aa994" stroke-width="2.5" stroke-linecap="round"/></svg></div>
       <p class="eyebrow">SEU CADERNO DIGITAL</p>
       <h1>Meu Livro<br>de Receitas</h1>
       <p class="muted">Um lugar especial para guardar receitas e sabores favoritos.</p>
@@ -29,7 +29,7 @@
 
   <div id="appView" class="app hidden">
     <aside class="sidebar">
-      <a class="brand" href="#"><span class="brand-mark small">✳</span><span>Meu Livro<small>DE RECEITAS</small></span></a>
+      <a class="brand" href="#"><span class="brand-mark small"><svg class="chef-hat-icon" viewBox="0 0 64 64" role="img" aria-label="Chapéu de cozinheiro" xmlns="http://www.w3.org/2000/svg"><path d="M15 29c-5-2-8-6-8-11C7 10 14 5 22 7c3-5 7-7 11-7 7 0 12 5 13 11 7-1 12 4 12 11 0 4-2 7-6 9v17H15V29Z" fill="#fffdf8" stroke="#667b68" stroke-width="3" stroke-linejoin="round"/><path d="M15 31c9 5 25 5 37 0M17 46h30M24 17c-3 3-3 7 0 10m9-17c-3 4-3 9 0 13m10-7c-2 3-2 6 0 9" fill="none" stroke="#9aa994" stroke-width="2.5" stroke-linecap="round"/></svg></span><span>Minhas Receitas<small>RECEITAS PARA BONS MOMENTOS</small></span></a>
       <button class="nav-item active" data-filter="Todas"><span>⌂</span> Visão geral</button>
       <p class="side-label">MINHAS CATEGORIAS</p>
       <div id="sideCategories"></div>
@@ -62,7 +62,7 @@
       <input type="hidden" id="recipeId">
       <div class="form-grid">
         <label class="wide">Nome da receita<input id="recipeName" required maxlength="100" placeholder="Ex.: Bolo de cenoura"></label>
-        <label>Categoria<select id="recipeCategory"><option>Salgados</option><option>Doces</option><option>Entradas</option><option>Prato principal</option><option>Sobremesas</option><option>Outras</option></select></label>
+        <label>Categoria<select id="recipeCategory"><option>Salgados</option><option>Entradas</option><option>Prato principal</option><option>Sobremesas</option><option>Outras</option></select></label>
         <label>Tempo de preparo<input id="recipeTime" placeholder="Ex.: 40 minutos"></label>
         <div class="wide photo-fields">
           <label>Foto por link (opcional)<input id="recipePhoto" type="url" placeholder="Cole um link direto de imagem"></label>

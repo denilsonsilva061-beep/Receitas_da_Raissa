@@ -40,3 +40,13 @@ style.css — visual
 app.js — funcionalidades
 config.js — conexão do Supabase
 supabase.sql — estrutura e segurança do banco
+
+
+ATUALIZAÇÃO — COMPARTILHAMENTO E IDENTIDADE VISUAL:
+- O menu e o formulário não oferecem mais a categoria "Doces"; receitas antigas nessa categoria aparecem como "Sobremesas".
+- O cabeçalho usa um ícone ilustrado de chapéu de cozinheiro ao lado de "Minhas Receitas".
+- Cada receita tem o botão "Compartilhar receita".
+- Em celulares compatíveis, o compartilhamento nativo abre a lista de aplicativos; escolha WhatsApp e depois o contato.
+- Se o navegador não permitir anexar a foto, o WhatsApp abre com o texto completo e o link público da imagem. Nesse caso, a foto não é anexada automaticamente e pode ser adicionada manualmente.
+
+O arquivo supabase.sql atualizado pode ser executado novamente: as políticas correspondentes são removidas antes de serem recriadas.

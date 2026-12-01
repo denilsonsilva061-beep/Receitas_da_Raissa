@@ -15,6 +15,7 @@ create table if not exists public.recipes (
 
 alter table public.recipes enable row level security;
 
+drop policy if exists "Cada pessoa acessa somente suas receitas" on public.recipes;
 create policy "Cada pessoa acessa somente suas receitas"
 on public.recipes for all
 to authenticated
@@ -31,10 +32,17 @@ values ('recipe-photos', 'recipe-photos', true, 5242880, array['image/jpeg','ima
 on conflict (id) do update set public = true, file_size_limit = 5242880, allowed_mime_types = array['image/jpeg','image/png','image/webp','image/gif'];
 
 -- Cada usuário autenticado só pode enviar, alterar ou excluir arquivos na própria pasta (UID).
+drop policy if exists "Usuário envia suas fotos" on storage.objects;
 create policy "Usuário envia suas fotos" on storage.objects for insert to authenticated
 with check (bucket_id = 'recipe-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "Usuário atualiza suas fotos" on storage.objects;
 create policy "Usuário atualiza suas fotos" on storage.objects for update to authenticated
 using (bucket_id = 'recipe-photos' and (storage.foldername(name))[1] = auth.uid()::text)
 with check (bucket_id = 'recipe-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "Usuário exclui suas fotos" on storage.objects;
 create policy "Usuário exclui suas fotos" on storage.objects for delete to authenticated
 using (bucket_id = 'recipe-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- Permitir que as imagens do bucket público sejam visualizadas.
+DROP POLICY IF EXISTS recipe_photos_public_read ON storage.objects;
+CREATE POLICY recipe_photos_public_read ON storage.objects FOR SELECT USING (bucket_id = 'recipe-photos');
